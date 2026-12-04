@@ -8,11 +8,14 @@ export interface ModeloMensagem {
 export interface GerarRespostaInput {
   mensagem: string;
   system?: string;
+  signal?: AbortSignal;
 }
 
 export interface GerarRespostaOutput {
   resposta: string;
   modelo: string;
+  tokensEntrada?: number;
+  tokensSaida?: number;
 }
 
 export interface ConversarInput {
@@ -28,6 +31,7 @@ export interface AnalisarArquivoInput {
   prompt: string;
   imagemBase64?: string;
   textoDocumento?: string;
+  signal?: AbortSignal;
 }
 
 export interface AnalisarArquivoOutput {

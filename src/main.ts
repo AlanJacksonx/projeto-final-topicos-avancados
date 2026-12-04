@@ -11,7 +11,7 @@ async function bootstrap() {
   // Libera o CORS para o Angular
   app.enableCors({
     origin: 'http://localhost:4200',
-    methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
   });
 
   await app.listen(3000);

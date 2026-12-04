@@ -26,8 +26,8 @@ export class AvaliadorMascaramentoService {
           mascarado: resposta.textoMascarado,
           tipos: resposta.tiposDetectados.join(', ') || 'NENHUM',
           ocorrencias: resposta.quantidadeOcorrencias,
-          ambiguo: resposta.casosAmbiguos,
-          revisao: resposta.revisaoHumana,
+          ambiguo: resposta.possuiAmbiguidade,
+          revisao: resposta.requerRevisaoHumana,
           sucesso: true,
           erro: null,
           duracaoMs: Math.round(performance.now() - inicio)
