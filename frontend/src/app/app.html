@@ -1,41 +1,41 @@
-<div class="chat-container">
-  <header class="chat-header">
-    <h1>✨ Assistente IA (Local)</h1>
-    <span class="status-badge" [class.streaming]="status === 'streaming'">
-      {{ status === 'streaming' ? 'A gerar...' : (status === 'error' ? 'Erro' : 'Pronto') }}
-    </span>
+<div class="app">
+  <header class="cabecalho">
+    <h1>🛡️ Mascaramento de Dados Sensíveis</h1>
+    <p class="subtitulo">
+      Feature 5 — Projeto Final · Angular → NestJS → Ollama / PostgreSQL
+    </p>
+    <p class="subtitulo pequeno">
+      O texto original nunca é salvo. Só o texto mascarado vai para o banco.
+    </p>
   </header>
 
-  <main class="chat-window">
-    <div class="message-bubble ai-bubble" *ngIf="resposta">
-      <div class="avatar">🤖</div>
-      <div class="message-content">
-        <pre>{{ resposta }}</pre>
-      </div>
-    </div>
-    
-    <div class="empty-state" *ngIf="!resposta && status !== 'streaming'">
-      <p>Como posso ajudar hoje?</p>
-    </div>
+  <nav class="abas" aria-label="Seções do mascaramento">
+    <button type="button" [class.ativa]="aba === 'mascarar'" (click)="irPara('mascarar')">
+      1 · Mascarar
+    </button>
+    <button
+      type="button"
+      [class.ativa]="aba === 'revisao'"
+      (click)="irPara('revisao')"
+      [disabled]="!resultado()"
+    >
+      2 · Revisão
+      <span class="bolha" *ngIf="resultado()">!</span>
+    </button>
+    <button type="button" [class.ativa]="aba === 'historico'" (click)="irPara('historico')">
+      3 · Histórico
+    </button>
+  </nav>
+
+  <main>
+    <app-envio-form *ngIf="aba === 'mascarar'" (processado)="aoProcessar($event)"></app-envio-form>
+    <app-revisao *ngIf="aba === 'revisao'"></app-revisao>
+    <app-historico *ngIf="aba === 'historico'"></app-historico>
   </main>
 
-  <footer class="chat-input-area">
-    <div class="input-wrapper">
-      <textarea 
-        [(ngModel)]="mensagem" 
-        placeholder="Escreva a sua mensagem para a IA..." 
-        rows="1"
-        (keydown.enter)="$event.preventDefault(); enviar()">
-      </textarea>
-      
-      <div class="button-group">
-        <button class="btn-cancel" (click)="cancelar()" *ngIf="status === 'streaming'">
-          Parar
-        </button>
-        <button class="btn-send" (click)="enviar()" [disabled]="status === 'streaming' || !mensagem">
-          Enviar
-        </button>
-      </div>
-    </div>
+  <footer class="rodape">
+    Backend esperado em <code>http://localhost:3000</code> · Frontend em
+    <code>http://localhost:4200</code> · Limites: texto até 2000 caracteres, anexo até 5 MB
+    (PNG, JPEG, WEBP, TXT).
   </footer>
 </div>

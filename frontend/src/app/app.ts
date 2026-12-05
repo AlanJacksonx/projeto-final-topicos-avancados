@@ -1,72 +1,39 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { EnvioFormComponent } from './mascaramento/envio-form.component';
+import { HistoricoComponent } from './mascaramento/historico.component';
+import type { MascaramentoResultado } from './mascaramento/mascaramento.models';
+import { MascaramentoService } from './mascaramento/mascaramento.service';
+import { RevisaoComponent } from './mascaramento/revisao.component';
 
+export type Aba = 'mascarar' | 'revisao' | 'historico';
+
+/**
+ * Shell da Feature 5 — Mascaramento de Dados Sensíveis.
+ * Abas: Mascarar (envio) → Revisão (resultado) → Histórico (salvos).
+ * O resultado do processamento vive no MascaramentoService, partilhado
+ * entre as abas; o componente antigo src/app/ia/chat-stream.* foi mantido
+ * intacto no repositório e não é usado por esta tela.
+ */
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, EnvioFormComponent, RevisaoComponent, HistoricoComponent],
   templateUrl: './app.html',
   styleUrls: ['./app.css'],
 })
 export class App {
-  mensagem = '';
-  resposta = '';
-  status: 'idle' | 'streaming' | 'error' = 'idle';
-  private abortController: AbortController | null = null;
+  private readonly service = inject(MascaramentoService);
 
-  async enviar() {
-    if (!this.mensagem.trim()) return;
+  aba: Aba = 'mascarar';
+  readonly resultado = this.service.resultado;
 
-    this.resposta = '🛡️ A analisar dados sensíveis...';
-    this.status = 'streaming';
-    this.abortController = new AbortController();
-
-    try {
-      // Chamada para a nova rota da Feature 5
-      const res = await fetch('http://localhost:3000/mascaramento/processar', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ texto: this.mensagem }), // O DTO usa 'texto'
-        signal: this.abortController.signal,
-      });
-
-      if (!res.ok) {
-        throw new Error('Falha na comunicação com o backend');
-      }
-
-      // Lê a resposta estruturada em JSON
-      const data = await res.json();
-      
-      // Formata a exibição no chat
-      this.resposta = 
-`🔒 TEXTO PROTEGIDO:
-${data.textoMascarado}
-
-📊 RELATÓRIO DE SEGURANÇA:
-- Tipos detetados: ${data.tiposDetectados?.length > 0 ? data.tiposDetectados.join(', ') : 'Nenhum'}
-- Ocorrências: ${data.quantidadeOcorrencias}
-- Revisão Humana: ${data.revisaoHumana ? '⚠️ Sim (Dado Ambíguo)' : 'Não'}`;
-
-      this.status = 'idle';
-      this.mensagem = ''; // Limpa o input após o envio
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
-        this.resposta = '⛔ Análise cancelada pelo utilizador.';
-        this.status = 'idle';
-      } else {
-        console.error(error);
-        this.resposta = '❌ Erro ao processar o mascaramento. O backend rejeitou a resposta ou a IA falhou.';
-        this.status = 'error';
-      }
-    } finally {
-      this.abortController = null;
-    }
+  irPara(aba: Aba): void {
+    this.aba = aba;
   }
 
-  cancelar() {
-    if (this.abortController) {
-      this.abortController.abort();
-    }
+  aoProcessar(_resultado: MascaramentoResultado): void {
+    // O service já guardou o resultado; basta mostrar a Revisão.
+    this.aba = 'revisao';
   }
 }

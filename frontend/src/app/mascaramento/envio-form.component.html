@@ -1,0 +1,68 @@
+<section class="card">
+  <h2>Analisar e mascarar chamado</h2>
+  <p class="ajuda">
+    Cole o texto do chamado. O backend mascara e-mail, CPF, cartão, telefone e
+    senha/token antes de qualquer gravação — o texto original nunca é salvo.
+  </p>
+
+  <label class="rotulo" for="texto-chamado">Texto do chamado</label>
+  <textarea
+    id="texto-chamado"
+    [(ngModel)]="texto"
+    [maxlength]="textoMaximo"
+    rows="7"
+    placeholder="Ex.: Olá, meu nome é Maria e meu e-mail é maria@exemplo.com, meu CPF é 123.456.789-09…"
+    [disabled]="carregando"
+  ></textarea>
+  <p class="contador" [class.excedido]="caracteresRestantes < 0">
+    {{ texto.length }} / {{ textoMaximo }} caracteres
+    <span *ngIf="caracteresRestantes < 100">({{ caracteresRestantes }} restantes)</span>
+  </p>
+
+  <label class="rotulo" for="anexo">Anexo (opcional)</label>
+  <input
+    #inputArquivo
+    id="anexo"
+    type="file"
+    [accept]="extensoesAceites"
+    (change)="aoEscolherArquivo($event)"
+    [disabled]="carregando"
+  />
+  <p class="ajuda">Aceitos: PNG, JPEG, WEBP e TXT, até 5 MB.</p>
+
+  <div class="anexo-info" *ngIf="arquivo">
+    <span>📎 {{ arquivo.name }} — {{ formatarTamanho(arquivo.size) }}</span>
+    <button type="button" class="btn-link" (click)="removerArquivo(inputArquivo)" [disabled]="carregando">
+      Remover
+    </button>
+  </div>
+  <p class="erro" *ngIf="erroArquivo" role="alert">{{ erroArquivo }}</p>
+
+  <div class="acoes">
+    <button
+      type="button"
+      class="btn-primario"
+      (click)="analisar()"
+      [disabled]="!textoValido || carregando"
+    >
+      {{ carregando ? 'A analisar…' : 'Analisar e Mascarar' }}
+    </button>
+    <button
+      type="button"
+      class="btn-cancelar"
+      (click)="cancelar()"
+      *ngIf="carregando"
+    >
+      Cancelar operação
+    </button>
+  </div>
+
+  <p class="carregando" *ngIf="carregando" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    A mascarar dados sensíveis com a IA local… Pode demorar alguns segundos na primeira execução.
+  </p>
+  <p class="erro" *ngIf="erro" role="alert">❌ {{ erro }}</p>
+  <p class="aviso" *ngIf="cancelado && !carregando">
+    ⛔ Operação cancelada. Nenhum dado foi processado ou salvo.
+  </p>
+</section>

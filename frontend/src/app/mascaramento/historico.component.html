@@ -1,0 +1,56 @@
+<section class="card">
+  <h2>Histórico de chamados sanitizados</h2>
+  <p class="ajuda">
+    Chamados já salvos no PostgreSQL. Só é guardado texto mascarado — nunca o
+    texto original nem o anexo bruto.
+  </p>
+
+  <div class="filtros">
+    <label for="filtro-status">Filtrar por status</label>
+    <select id="filtro-status" [(ngModel)]="filtro" (change)="aoMudarFiltro()" [disabled]="carregando">
+      <option value="">Todas</option>
+      <option value="PENDENTE_REVISAO">Pendente de revisão</option>
+      <option value="APROVADO">Aprovado</option>
+      <option value="CORRIGIDO">Corrigido</option>
+      <option value="REJEITADO">Rejeitado</option>
+    </select>
+    <button type="button" class="btn-atualizar" (click)="carregar()" [disabled]="carregando">
+      {{ carregando ? 'A carregar…' : 'Atualizar' }}
+    </button>
+  </div>
+
+  <p class="erro" *ngIf="erro" role="alert">❌ {{ erro }}</p>
+  <p class="carregando" *ngIf="carregando && itens.length === 0">A carregar histórico…</p>
+
+  <p class="vazio" *ngIf="!carregando && !erro && itens.length === 0">
+    Nenhum chamado salvo com esse filtro ainda.
+  </p>
+
+  <ul class="lista" *ngIf="itens.length > 0">
+    <li class="item" *ngFor="let item of itens">
+      <header>
+        <span class="badge-status" [attr.data-status]="item.statusFluxo">
+          {{ statusLabel[item.statusFluxo] }}
+        </span>
+        <span class="origem" [attr.data-origem]="item.origemAlteracao">
+          Origem: {{ item.origemAlteracao === 'HUMANO' ? 'Humano' : 'IA' }}
+        </span>
+        <time [attr.datetime]="item.criadoEm">{{ formatarData(item.criadoEm) }}</time>
+      </header>
+
+      <p class="texto">{{ textoExibido(item) }}</p>
+
+      <footer>
+        <span class="tipos" *ngIf="item.tiposDetectados.length > 0">
+          {{ tiposTexto(item) }}
+          · {{ item.quantidadeOcorrencias }} ocorrência(s)
+        </span>
+        <span class="tipos" *ngIf="item.tiposDetectados.length === 0">Nenhum tipo detectado</span>
+        <span *ngIf="item.possuiAmbiguidade">⚠️ Ambiguidade</span>
+        <span *ngIf="item.possuiAnexoSensivel">📎 Anexo sensível</span>
+        <span *ngIf="item.revisadoPor">Revisado por: {{ item.revisadoPor }}</span>
+      </footer>
+      <p class="id">ID: {{ item.id }}</p>
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,96 @@
+<section class="card" *ngIf="resultado() as r; else semResultado">
+  <h2>Revisão humana</h2>
+  <p class="ajuda">
+    Confira o texto mascarado antes de salvar. Só o texto mascarado é gravado
+    no banco — o texto original nunca é persistido.
+  </p>
+
+  <div class="badges" aria-label="Tipos detectados">
+    <span class="badge" *ngFor="let tipo of r.tiposDetectados">
+      {{ tiposLabel[tipo] ?? tipo }}
+    </span>
+    <span class="badge neutro" *ngIf="r.tiposDetectados.length === 0">
+      Nenhum tipo detectado
+    </span>
+    <span class="badge neutro">{{ r.quantidadeOcorrencias }} ocorrência(s)</span>
+  </div>
+
+  <div class="alerta" *ngIf="r.possuiAmbiguidade || r.requerRevisaoHumana" role="alert">
+    <strong>⚠️ Atenção — revisão humana necessária</strong>
+    <p *ngIf="r.requerRevisaoHumana">Este chamado foi marcado para revisão humana.</p>
+    <ul *ngIf="r.casosAmbiguos.length > 0">
+      <li *ngFor="let caso of r.casosAmbiguos">{{ caso }}</li>
+    </ul>
+    <p *ngIf="r.casosAmbiguos.length === 0">Há casos ambíguos neste chamado — revise com atenção.</p>
+  </div>
+
+  <label class="rotulo" for="texto-mascarado">Texto mascarado (editável)</label>
+  <textarea
+    id="texto-mascarado"
+    [(ngModel)]="textoEditado"
+    rows="7"
+    [disabled]="!!salvando"
+  ></textarea>
+  <p class="ajuda" *ngIf="textoFoiEditado">
+    ✏️ Você editou o texto. Use “Salvar com Correção” para gravar a versão corrigida.
+  </p>
+
+  <div class="anexo" *ngIf="r.anexo">
+    <strong>📎 Anexo analisado:</strong>
+    {{ r.anexo.nome }} ({{ r.anexo.mimeType }}) —
+    <span *ngIf="r.anexo.possuiDadosSensiveis; else anexoLimpo">
+      dados sensíveis detectados: {{ r.anexo.tiposDetectados.join(', ') || '—' }}
+    </span>
+    <ng-template #anexoLimpo>nenhum dado sensível detectado no anexo.</ng-template>
+  </div>
+  <p class="anexo" *ngIf="!r.anexo && r.possuiAnexoSensivel">
+    📎 Anexo com dados sensíveis detectados.
+  </p>
+
+  <label class="rotulo" for="revisado-por">Revisor (opcional)</label>
+  <input
+    id="revisado-por"
+    type="text"
+    [(ngModel)]="revisadoPor"
+    maxlength="150"
+    placeholder="Nome de quem revisou"
+    [disabled]="!!salvando"
+  />
+
+  <div class="acoes">
+    <button type="button" class="btn-aprovar" (click)="salvar('APROVADO')" [disabled]="!!salvando">
+      {{ salvando === 'APROVADO' ? 'A salvar…' : 'Confirmar e Salvar' }}
+    </button>
+    <button
+      type="button"
+      class="btn-corrigir"
+      (click)="salvar('CORRIGIDO')"
+      [disabled]="!!salvando || !textoEditado.trim()"
+      title="Salva o texto editado acima como versão final"
+    >
+      {{ salvando === 'CORRIGIDO' ? 'A salvar…' : 'Salvar com Correção' }}
+    </button>
+    <button type="button" class="btn-rejeitar" (click)="salvar('REJEITADO')" [disabled]="!!salvando">
+      {{ salvando === 'REJEITADO' ? 'A salvar…' : 'Rejeitar' }}
+    </button>
+  </div>
+
+  <p class="erro" *ngIf="erro" role="alert">❌ {{ erro }}</p>
+
+  <p class="sucesso" *ngIf="salvo" role="status">
+    ✅ Revisão salva — id <code>{{ salvo.id }}</code>, status
+    <strong>{{ salvo.statusFluxo }}</strong>. O histórico foi atualizado.
+  </p>
+
+  <p class="aviso-seguranca" role="note">🛡️ {{ r.avisoSeguranca }}</p>
+</section>
+
+<ng-template #semResultado>
+  <section class="card vazio">
+    <h2>Revisão humana</h2>
+    <p>
+      Nenhum resultado ainda. Envie um chamado na aba
+      <strong>Mascarar</strong> para revisar o texto mascarado aqui.
+    </p>
+  </section>
+</ng-template>
