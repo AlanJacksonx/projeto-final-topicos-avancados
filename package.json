@@ -20,6 +20,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "avaliar:chamados": "ts-node -r tsconfig-paths/register src/chamados/avaliacao/executar-avaliacao.ts",
     "avaliar:mascaramento": "ts-node -r tsconfig-paths/register src/mascaramento/avaliacao/executar-mascaramento.ts",
+    "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy"

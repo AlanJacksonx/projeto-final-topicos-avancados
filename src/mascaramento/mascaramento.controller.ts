@@ -8,11 +8,12 @@ import {
   Post,
   Query,
   Req,
+  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { memoryStorage } from 'multer';
 import { ChamadosSanitizadosService } from './chamados-sanitizados.service';
 import { MascararChamadoDto } from './dto/mascarar-chamado.dto';
@@ -37,11 +38,18 @@ export class MascaramentoController {
     @Body() dto: MascararChamadoDto,
     @UploadedFile() arquivo: Express.Multer.File | undefined,
     @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
   ) {
     const abortController = new AbortController();
     const aoCancelar = () => abortController.abort();
+    const aoFecharResposta = () => {
+      if (!res.writableEnded) {
+        abortController.abort();
+      }
+    };
 
     req.on('aborted', aoCancelar);
+    res.on('close', aoFecharResposta);
     try {
       return await this.mascaramentoService.processar(dto.texto, {
         arquivo,
@@ -49,6 +57,7 @@ export class MascaramentoController {
       });
     } finally {
       req.off('aborted', aoCancelar);
+      res.off('close', aoFecharResposta);
     }
   }
 

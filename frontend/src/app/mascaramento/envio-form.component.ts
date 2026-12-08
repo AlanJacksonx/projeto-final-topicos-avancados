@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { MascaramentoResultado } from './mascaramento.models';
 import {
@@ -31,11 +31,11 @@ export class EnvioFormComponent {
   @Output() processado = new EventEmitter<MascaramentoResultado>();
 
   texto = '';
-  arquivo: File | null = null;
-  erroArquivo = '';
-  erro = '';
-  carregando = false;
-  cancelado = false;
+  readonly arquivo = signal<File | null>(null);
+  readonly erroArquivo = signal('');
+  readonly erro = signal('');
+  readonly carregando = signal(false);
+  readonly cancelado = signal(false);
 
   readonly textoMaximo = TEXTO_MAXIMO;
   readonly extensoesAceites = ANEXO_EXTENSOES_ACEITES;
@@ -55,56 +55,59 @@ export class EnvioFormComponent {
   aoEscolherArquivo(event: Event): void {
     const input = event.target as HTMLInputElement;
     const ficheiro = input.files?.[0] ?? null;
-    this.erroArquivo = '';
+    this.erroArquivo.set('');
     if (!ficheiro) {
-      this.arquivo = null;
+      this.arquivo.set(null);
       return;
     }
     if (!ANEXO_TIPOS_ACEITES.includes(ficheiro.type)) {
-      this.arquivo = null;
+      this.arquivo.set(null);
       input.value = '';
-      this.erroArquivo =
-        'Tipo de anexo inválido. Envie apenas PNG, JPEG, WEBP ou TXT.';
+      this.erroArquivo.set(
+        'Tipo de anexo inválido. Envie apenas PNG, JPEG, WEBP ou TXT.',
+      );
       return;
     }
     if (ficheiro.size > ANEXO_TAMANHO_MAXIMO) {
-      this.arquivo = null;
+      this.arquivo.set(null);
       input.value = '';
-      this.erroArquivo = `O anexo tem ${formatarTamanho(ficheiro.size)} e excede o limite de 5 MB.`;
+      this.erroArquivo.set(
+        `O anexo tem ${formatarTamanho(ficheiro.size)} e excede o limite de 5 MB.`,
+      );
       return;
     }
-    this.arquivo = ficheiro;
+    this.arquivo.set(ficheiro);
   }
 
   removerArquivo(input: HTMLInputElement): void {
-    this.arquivo = null;
-    this.erroArquivo = '';
+    this.arquivo.set(null);
+    this.erroArquivo.set('');
     input.value = '';
   }
 
   async analisar(): Promise<void> {
-    if (!this.textoValido || this.carregando) return;
-    this.erro = '';
-    this.cancelado = false;
-    this.carregando = true;
+    if (!this.textoValido || this.carregando()) return;
+    this.erro.set('');
+    this.cancelado.set(false);
+    this.carregando.set(true);
     this.abortController = new AbortController();
     try {
       const resultado = await this.service.processar(
         this.texto.trim(),
-        this.arquivo,
+        this.arquivo(),
         this.abortController.signal,
       );
       this.processado.emit(resultado);
     } catch (error: unknown) {
       if (error instanceof DOMException && error.name === 'AbortError') {
-        this.cancelado = true;
+        this.cancelado.set(true);
       } else if (error instanceof Error) {
-        this.erro = error.message;
+        this.erro.set(error.message);
       } else {
-        this.erro = 'Erro inesperado ao processar o chamado.';
+        this.erro.set('Erro inesperado ao processar o chamado.');
       }
     } finally {
-      this.carregando = false;
+      this.carregando.set(false);
       this.abortController = null;
     }
   }
