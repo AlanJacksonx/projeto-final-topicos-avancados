@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { ChamadoSanitizado, StatusFluxo } from './mascaramento.models';
 import { STATUS_LABEL, TIPOS_LABEL, formatarDataPtBr } from './mascaramento.models';
@@ -7,13 +7,6 @@ import { MascaramentoService } from './mascaramento.service';
 
 type FiltroStatus = '' | StatusFluxo;
 
-/**
- * Etapa 4.3 — Histórico.
- * Lista GET /mascaramento/historico com filtro por status, mostrando status,
- * tipos detectados, data (criadoEm, pt-BR), origem IA/HUMANO, revisadoPor e
- * o texto mascarado (final, quando houver, ou o da IA). Recarrega sozinho
- * quando uma revisão é salva (service.historicoVersao) e tem botão Atualizar.
- */
 @Component({
   selector: 'app-historico',
   standalone: true,
@@ -25,9 +18,9 @@ export class HistoricoComponent {
   private readonly service = inject(MascaramentoService);
 
   filtro: FiltroStatus = '';
-  itens: ChamadoSanitizado[] = [];
-  carregando = false;
-  erro = '';
+  readonly itens = signal<ChamadoSanitizado[]>([]);
+  readonly carregando = signal(false);
+  readonly erro = signal('');
 
   readonly statusLabel = STATUS_LABEL;
   readonly tiposLabel = TIPOS_LABEL;
@@ -42,18 +35,20 @@ export class HistoricoComponent {
   }
 
   async carregar(): Promise<void> {
-    this.carregando = true;
-    this.erro = '';
+    this.carregando.set(true);
+    this.erro.set('');
     try {
-      this.itens = await this.service.listarHistorico(this.filtro, 50);
+      const lista = await this.service.listarHistorico(this.filtro, 50);
+      this.itens.set(lista);
     } catch (error: unknown) {
-      this.erro =
+      this.erro.set(
         error instanceof Error
           ? error.message
-          : 'Erro inesperado ao carregar o histórico.';
-      this.itens = [];
+          : 'Erro inesperado ao carregar o histórico.',
+      );
+      this.itens.set([]);
     } finally {
-      this.carregando = false;
+      this.carregando.set(false);
     }
   }
 

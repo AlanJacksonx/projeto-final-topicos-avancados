@@ -10,27 +10,31 @@
   </header>
 
   <nav class="abas" aria-label="Seções do mascaramento">
-    <button type="button" [class.ativa]="aba === 'mascarar'" (click)="irPara('mascarar')">
+    <button type="button" [class.ativa]="aba() === 'mascarar'" (click)="irPara('mascarar')">
       1 · Mascarar
     </button>
     <button
       type="button"
-      [class.ativa]="aba === 'revisao'"
+      [class.ativa]="aba() === 'revisao'"
       (click)="irPara('revisao')"
       [disabled]="!resultado()"
     >
       2 · Revisão
       <span class="bolha" *ngIf="resultado()">!</span>
     </button>
-    <button type="button" [class.ativa]="aba === 'historico'" (click)="irPara('historico')">
+    <button type="button" [class.ativa]="aba() === 'historico'" (click)="irPara('historico')">
       3 · Histórico
     </button>
   </nav>
 
+  <p class="banner-sucesso" *ngIf="mensagemSucesso()" role="status">
+    ✅ {{ mensagemSucesso() }}
+  </p>
+
   <main>
-    <app-envio-form *ngIf="aba === 'mascarar'" (processado)="aoProcessar($event)"></app-envio-form>
-    <app-revisao *ngIf="aba === 'revisao'"></app-revisao>
-    <app-historico *ngIf="aba === 'historico'"></app-historico>
+    <app-envio-form *ngIf="aba() === 'mascarar'" (processado)="aoProcessar($event)"></app-envio-form>
+    <app-revisao *ngIf="aba() === 'revisao'" (revisaoSalva)="aoSalvarRevisao($event)"></app-revisao>
+    <app-historico *ngIf="aba() === 'historico'"></app-historico>
   </main>
 
   <footer class="rodape">

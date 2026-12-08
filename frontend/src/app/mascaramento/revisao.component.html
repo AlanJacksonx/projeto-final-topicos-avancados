@@ -29,7 +29,7 @@
     id="texto-mascarado"
     [(ngModel)]="textoEditado"
     rows="7"
-    [disabled]="!!salvando"
+    [disabled]="!!salvando()"
   ></textarea>
   <p class="ajuda" *ngIf="textoFoiEditado">
     ✏️ Você editou o texto. Use “Salvar com Correção” para gravar a versão corrigida.
@@ -54,32 +54,32 @@
     [(ngModel)]="revisadoPor"
     maxlength="150"
     placeholder="Nome de quem revisou"
-    [disabled]="!!salvando"
+    [disabled]="!!salvando()"
   />
 
   <div class="acoes">
-    <button type="button" class="btn-aprovar" (click)="salvar('APROVADO')" [disabled]="!!salvando">
-      {{ salvando === 'APROVADO' ? 'A salvar…' : 'Confirmar e Salvar' }}
+    <button type="button" class="btn-aprovar" (click)="salvar('APROVADO')" [disabled]="!!salvando()">
+      {{ salvando() === 'APROVADO' ? 'A salvar…' : 'Confirmar e Salvar' }}
     </button>
     <button
       type="button"
       class="btn-corrigir"
       (click)="salvar('CORRIGIDO')"
-      [disabled]="!!salvando || !textoEditado.trim()"
+      [disabled]="!!salvando() || !textoEditado.trim()"
       title="Salva o texto editado acima como versão final"
     >
-      {{ salvando === 'CORRIGIDO' ? 'A salvar…' : 'Salvar com Correção' }}
+      {{ salvando() === 'CORRIGIDO' ? 'A salvar…' : 'Salvar com Correção' }}
     </button>
-    <button type="button" class="btn-rejeitar" (click)="salvar('REJEITADO')" [disabled]="!!salvando">
-      {{ salvando === 'REJEITADO' ? 'A salvar…' : 'Rejeitar' }}
+    <button type="button" class="btn-rejeitar" (click)="salvar('REJEITADO')" [disabled]="!!salvando()">
+      {{ salvando() === 'REJEITADO' ? 'A salvar…' : 'Rejeitar' }}
     </button>
   </div>
 
-  <p class="erro" *ngIf="erro" role="alert">❌ {{ erro }}</p>
+  <p class="erro" *ngIf="erro()" role="alert">❌ {{ erro() }}</p>
 
-  <p class="sucesso" *ngIf="salvo" role="status">
-    ✅ Revisão salva — id <code>{{ salvo.id }}</code>, status
-    <strong>{{ salvo.statusFluxo }}</strong>. O histórico foi atualizado.
+  <p class="sucesso" *ngIf="salvo() as registro" role="status">
+    ✅ Revisão salva — id <code>{{ registro.id }}</code>, status
+    <strong>{{ registro.statusFluxo }}</strong>. O histórico foi atualizado.
   </p>
 
   <p class="aviso-seguranca" role="note">🛡️ {{ r.avisoSeguranca }}</p>
