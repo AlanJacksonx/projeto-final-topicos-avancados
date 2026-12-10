@@ -131,7 +131,7 @@ Na primeira execução, baixe os modelos de IA dentro do container do Ollama
 (só precisa fazer uma vez — os modelos ficam no volume `ollama-data`):
 
 ```bash
-docker compose exec ollama ollama pull llama3.2
+docker compose exec ollama ollama pull llama3.2:1b
 docker compose exec ollama ollama pull llava
 ```
 
