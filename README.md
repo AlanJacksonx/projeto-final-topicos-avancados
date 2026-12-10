@@ -1,6 +1,6 @@
 # Projeto Final — Tópicos Avançados: Feature 5 — Mascaramento de Dados Sensíveis
 
-Projeto final da matéria de **Inteligência Artificial**: uma aplicação completa para
+Projeto final da matéria de **Tópicos Avançados**: uma aplicação completa para
 receber chamados de suporte, **mascarar dados sensíveis antes de qualquer gravação**
 e permitir a **revisão humana** do resultado, com histórico persistido em PostgreSQL.
 
