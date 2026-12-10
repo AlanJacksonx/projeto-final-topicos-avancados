@@ -210,10 +210,10 @@ sem `HttpClient`):
 ![Aba Mascarar](docs/prints/aba-mascarar.png)
 
 **Revisão humana obrigatória (Aba 2 · Revisão)**
-![Aba Revisão](docs/prints/aba-revisao.png)
+![Aba Revisão](docs/prints/aba-historico.png)
 
 **Persistência segura sem dados originais (Aba 3 · Histórico)**
-![Aba Histórico](docs/prints/aba-historico.png)
+![Aba Histórico](docs/prints/aba-revisao.png)
 
 ### 3. Fluxo de Correção Humana e Cancelamento (Human-in-the-Loop)
 
