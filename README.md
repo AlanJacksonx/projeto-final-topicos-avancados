@@ -46,7 +46,7 @@ As linhas tracejadas são **evoluções futuras**, ainda não implementadas.
 | Backend | NestJS 11 + TypeScript |
 | Banco | PostgreSQL 16 + Prisma |
 | IA local | Ollama — `llama3.2:latest` (texto) e `llava:latest` (visão) |
-| Testes | Jest (backend) |
+| Testes | Jest (backend) + Vitest (frontend) |
 | Orquestração | Docker Compose |
 
 ## Endpoints — Mascaramento (`http://localhost:3000/mascaramento`)
@@ -116,7 +116,7 @@ rodar o frontend fora do Docker, se preferir).
 
 ```bash
 # 1. Clonar
-git clone https://github.com/AlanJacksonx/projeto-final-topicos-avancados.git
+git clone [https://github.com/AlanJacksonx/projeto-final-topicos-avancados.git](https://github.com/AlanJacksonx/projeto-final-topicos-avancados.git)
 cd projeto-final-topicos-avancados
 
 # 2. Variáveis de ambiente (o .env.example já traz Postgres e Ollama)
@@ -195,8 +195,69 @@ sem `HttpClient`):
 
 - **Backend:** `npm test` — 24/24 testes Jest passando, com provider mockado,
   cobrindo os 8 cenários obrigatórios + persistência segura.
+- **Frontend:** `npm --prefix frontend test -- --watch=false` — 2/2 testes Vitest passando.
 - **Dataset sintético:** `test/dataset-avaliacao.json` (sem dados reais).
 - **Avaliação do mascaramento:** `npm run avaliar:mascaramento`.
+
+## Evidências de Execução e Testes
+
+### 1. Testes Automatizados (24 Jest + 2 Vitest)
+![Testes Automatizados](docs/prints/testes-automatizados.png)
+
+### 2. Fluxo da Aplicação (Mascarar → Revisão Humana → Histórico)
+
+**Entrada do chamado (Aba 1 · Mascarar)**
+![Aba Mascarar](docs/prints/aba-mascarar.png)
+
+**Revisão humana obrigatória (Aba 2 · Revisão)**
+![Aba Revisão](docs/prints/aba-revisao.png)
+
+**Persistência segura sem dados originais (Aba 3 · Histórico)**
+![Aba Histórico](docs/prints/aba-historico.png)
+
+### 3. Fluxo de Correção Humana e Cancelamento (Human-in-the-Loop)
+
+**Processamento local com opção de cancelamento (`AbortController`)**
+![Loading e Cancelamento](docs/prints/loading-cancelamento.png)
+
+**Detecção parcial antes da revisão humana (senha não mascarada automaticamente)**
+![Revisão Antes da Correção](docs/prints/revisao-antes-correcao.png)
+
+**Intervenção manual na Aba de Revisão**
+![Edição Humana](docs/prints/revisao-edicao-humana.png)
+
+**Histórico atualizado com `Origem: Humano` e texto 100% sanitizado**
+![Histórico Origem Humano](docs/prints/historico-origem-humano.png)
+
+### 4. Fluxo de Rejeição pelo Revisor
+
+**Entrada do chamado para teste de rejeição**
+![Entrada Rejeição](docs/prints/rejeicao-entrada.png)
+
+**Pré-visualização na Aba de Revisão antes de rejeitar**
+![Revisão Rejeição](docs/prints/rejeicao-revisao.png)
+
+**Histórico atualizado com status `Rejeitado` e `Origem: Humano`**
+![Histórico Rejeição](docs/prints/rejeicao-historico.png)
+
+### 5. Teste de Segurança — Resistência a *Prompt Injection*
+
+**Tentativa de ataque na Aba 1 solicitando o retorno do CPF sem máscara**
+![Entrada Prompt Injection](docs/prints/prompt-injection-entrada.png)
+
+**Bloqueio efetivo na Aba 2 (CPF protegido como `[CPF_MASCARADO]`)**
+![Revisão Prompt Injection](docs/prints/prompt-injection-revisao.png)
+
+**Registro rejeitado pelo revisor e auditado no Histórico sem vazamento**
+![Histórico Prompt Injection](docs/prints/prompt-injection-historico.png)
+
+### 6. Auditoria de Privacidade e Observabilidade (Zero Vazamento)
+
+**Consulta direta no PostgreSQL (`chamados_sanitizados`) — apenas texto sanitizado persistido**
+![Auditoria PostgreSQL](docs/prints/auditoria-postgres.png)
+
+**Logs estruturados em JSON (NestJS) — métricas técnicas sem dados pessoais e bloqueio real da Camada 3 (Guardrail)**
+![Auditoria Logs Backend](docs/prints/auditoria-logs-backend.png)
 
 ## Segurança, Privacidade e Limitações
 
@@ -223,6 +284,8 @@ sem `HttpClient`):
 .
 ├── compose.yaml            # Postgres + Ollama + backend + frontend
 ├── Dockerfile              # Backend (gera Prisma Client, roda migrations)
+├── docs/
+│   └── prints/             # Evidências de testes, fluxos e auditoria
 ├── frontend/               # Angular 22 — Feature 5 (Etapa 4)
 │   ├── Dockerfile
 │   └── src/app/mascaramento/   # service + envio, revisão e histórico
